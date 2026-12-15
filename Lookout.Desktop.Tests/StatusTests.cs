@@ -72,10 +72,22 @@ public class StatusStoreTests
         var store = new StatusStore();
         var raised = 0;
         store.Changed += _ => raised++;
-
         store.Update(ServerState.Up, Status(0));   // Unknown -> Ok
         store.Update(ServerState.Up, Status(0));   // Ok -> Ok (no change)
         store.Update(ServerState.Up, Status(3));   // Ok -> UpdatesPending
+
+        Assert.Equal(2, raised);
+    }
+
+    [Fact]
+    public void Refreshed_IsRaisedOnEveryUpdate()
+    {
+        var store = new StatusStore();
+        var raised = 0;
+        store.Refreshed += () => raised++;
+
+        store.Update(ServerState.Up, Status(0));
+        store.Update(ServerState.Up, Status(0));
 
         Assert.Equal(2, raised);
     }

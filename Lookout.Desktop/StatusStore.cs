@@ -8,16 +8,18 @@ public sealed class StatusStore
     public ServerStatus? Details { get; private set; }
 
     public event Action<OverallState>? Changed;
+    public event Action? Refreshed;
 
     public void Update(ServerState health, ServerStatus? details)
     {
         if (details is not null) Details = details;
 
         var next = Compute(health, Details);
-        if (next == Overall) return;
-
+        var changed = next != Overall;
         Overall = next;
-        Changed?.Invoke(next);
+
+        if (changed) Changed?.Invoke(Overall);
+        Refreshed?.Invoke();
     }
 
     public static OverallState Compute(ServerState health, ServerStatus? details)
