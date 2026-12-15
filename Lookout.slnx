@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="Lookout.Desktop.Tests/Lookout.Desktop.Tests.csproj" />
   <Project Path="Lookout.Desktop/Lookout.Desktop.csproj" />
   <Project Path="Lookout.Shared/Lookout.Shared.csproj" />
 </Solution>
