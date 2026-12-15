@@ -180,17 +180,48 @@ sudo ufw allow from <your-lan-subnet>/24 to any port 5099 proto tcp
 
 Then check it from the desktop with `curl http://<server-ip>:5099/status`.
 
+## Start Lookout at login (KDE Plasma)
+
+User secrets are only read in Development, so the published Lookout gets the server address from an environment file instead. The script in `scripts/` sets this up for you. Run it from the repository root:
+
+```bash
+./scripts/install-autostart.sh                          # takes the address from your user secrets
+./scripts/install-autostart.sh http://<server-ip>:5099  # or pass it explicitly
+```
+
+It does four things:
+
+1. Publishes `Lookout.Desktop` self-contained to `~/.local/share/lookout`.
+2. Writes the server address to `~/.config/lookout/lookout.env` (readable only by you):
+   ```
+   Lookout__ServerUrl=http://<server-ip>:5099
+   ```
+3. Adds a small launcher, `~/.local/share/lookout/lookout-start.sh`, that loads the env file and starts Lookout.
+4. Adds an autostart entry, `~/.config/autostart/lookout.desktop`, and starts Lookout right away.
+
+You can also see and toggle the entry in *System Settings → Autostart*. Plasma may put the new tray icon in the hidden part of the system tray the first time.
+
+- **Update** after pulling new code: run `./scripts/install-autostart.sh` again. It stops the running copy, republishes and keeps your env file.
+- **Change the server address:** edit `~/.config/lookout/lookout.env` and log out and in (or rerun the script).
+- **Uninstall:** `./scripts/uninstall-autostart.sh` removes the app and the autostart entry. Add `--purge` to remove the env file too.
+
+Check that it is running and picked up the address:
+
+```bash
+pgrep -a Lookout.Desktop
+tr '\0' '\n' < /proc/$(pgrep -x Lookout.Desktop)/environ | grep -c Lookout__ServerUrl   # prints 1
+```
+
 ## Security notes
 
 - **There is no authentication yet.** `/health` and `/status` are open to anyone who can reach the port. Bind the agent to your LAN address only, keep the port behind a firewall, and do not expose it to the internet. An API token is planned.
 - The agent runs as an unprivileged system user with `NoNewPrivileges`.
 - The agent does not run `apt update` (that needs root). It reads the local package cache, which Ubuntu refreshes through its own `apt-daily` timer.
-- Server addresses and any future tokens stay out of the repository: user secrets on the desktop, an environment file on the server.
+- Server addresses and any future tokens stay out of the repository: user secrets (development) or `~/.config/lookout/lookout.env` on the desktop, an environment file on the server.
 
 ## Ideas / not done yet
 
 - API token between Lookout and the agent
-- Autostart for Lookout on login
 - A "check now" menu item and the time of the last check in the tooltip
 - Optionally rewriting the agent in a language with a single small static binary
 
