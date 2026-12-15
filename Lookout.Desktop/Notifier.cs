@@ -24,7 +24,7 @@ public sealed class NotifySendNotifier(ILogger<NotifySendNotifier> logger) : INo
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger.LogError(ex, "Kunde inte skicka notis");
+            logger.LogError(ex, "Failed to send notification: {Title} - {Message}", title, message);
         }
     }
 }

@@ -11,23 +11,25 @@ public sealed class Worker(
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
         var o = options.Value;
+        var baseUrl = o.ServerUrl.TrimEnd('/');
+        var healthUrl = $"{baseUrl}/health";
         var tracker = new HealthTracker(o.FailureThreshold);
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(o.IntervalSeconds));
 
         do
         {
-            var ok = await CheckAsync(o.HealthUrl, ct);
-            logger.LogInformation("Check {Url}: {Result}", o.HealthUrl, ok ? "OK" : "FAIL");
+            var ok = await CheckAsync(healthUrl, ct);
+            logger.LogInformation("Check {Url}: {Result}", healthUrl, ok ? "OK" : "FAIL");
 
             switch (tracker.Record(ok))
             {
                 case ServerState.Down:
-                    await notifier.NotifyAsync("Servern ligger nere",
-                        $"Inget svar från {o.HealthUrl}", urgent: true, ct);
+                    await notifier.NotifyAsync("Server is down",
+                        $"No response from {healthUrl}", urgent: true, ct);
                     break;
                 case ServerState.Up:
-                    await notifier.NotifyAsync("Servern är tillbaka",
-                        $"{o.HealthUrl} svarar igen", urgent: false, ct);
+                    await notifier.NotifyAsync("Server is up",
+                        $"{healthUrl} is responding again", urgent: false, ct);
                     break;
             }
         }

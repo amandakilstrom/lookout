@@ -7,7 +7,7 @@ public sealed class HealthTracker(int failureThreshold)
     private int _failures;
     public ServerState State { get; private set; } = ServerState.Unknown;
 
-    /// Returnerar det nya tillståndet vid en övergång som ska notifieras, annars null.
+    /// Records the result of a health check and returns the new state if it changed, otherwise null.
     public ServerState? Record(bool success)
     {
         if (success)
@@ -15,7 +15,7 @@ public sealed class HealthTracker(int failureThreshold)
             _failures = 0;
             var wasDown = State == ServerState.Down;
             State = ServerState.Up;
-            return wasDown ? ServerState.Up : null; // första "Up" efter start är tyst
+            return wasDown ? ServerState.Up : null; // First success after being down is a state change, otherwise no change.
         }
 
         _failures++;
